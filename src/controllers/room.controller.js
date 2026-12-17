@@ -207,17 +207,12 @@ export const roomController = {
       on(app, 'input', '[data-input]', (el) => {
         const key = el.dataset.input
         const map = {
-          'secret-answer': 'draftAnswer',
           'never-question': 'draftNeverQuestion',
           'question-limit': 'questionLimit',
           command: 'command',
           nickname: 'nickname',
         }
         if (map[key]) store.set({ [map[key]]: el.value }, true)
-        if (key === 'secret-answer') {
-          const button = document.querySelector('[data-form="secret"] button[type="submit"]')
-          if (button) button.disabled = !el.value.trim()
-        }
       }),
       on(app, 'click', '[data-action="copy-code"]', async () => {
         await copyText(store.get().code)
@@ -234,7 +229,7 @@ export const roomController = {
         const { error } = await roomModel.update(state.room.id, {
           mode,
           question_limit: limit && limit > 0 ? limit : null,
-          accepting_questions: mode === 'nunca_nunca' && state.neverSource === 'custom',
+          accepting_questions: false,
         })
         if (error) return store.set({ error: errorMessage(error) })
         await this.startRound(mode)
@@ -255,24 +250,6 @@ export const roomController = {
         })
         if (error) return store.set({ error: errorMessage(error) })
         store.set({ selectedTarget: '' })
-      }),
-      on(app, 'submit', '[data-form="secret"]', async (el, event) => {
-        event.preventDefault()
-        const state = store.get()
-        const answer = state.draftAnswer?.trim()
-        if (!answer) return
-        const existing = state.secretAnswer
-        if (!existing) {
-          const { error } = await secretAnswerModel.submit({
-            room_id: state.room.id,
-            round: state.room.round,
-            owner_token: state.me.token,
-            answer,
-          })
-          if (error) return store.set({ error: errorMessage(error) })
-        }
-        store.set({ draftAnswer: '' })
-        await this.next()
       }),
       on(app, 'submit', '[data-form="command"]', (el, event) => {
         event.preventDefault()

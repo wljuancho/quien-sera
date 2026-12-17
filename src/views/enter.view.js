@@ -1,5 +1,5 @@
 import { esc } from '../core/dom.js'
-import { header, footer, mark } from './shared.view.js'
+import { header, footer } from './shared.view.js'
 
 export function enterView(state) {
   const { nickname = '', joinCode = '', error = '' } = state
@@ -11,15 +11,7 @@ export function enterView(state) {
         <div class="shell hero-grid">
           <div class="rise">
             <h1 class="enter-title">Entra a una sala</h1>
-            <p class="lede">Crea una sala nueva o escribe el código que te pasaron. Cada persona juega desde su propio celular.</p>
-          </div>
-          <div class="hero-demo rise" data-ui>
-            <div class="demo-card">
-              <p class="demo-meta">Sala lista · 5 jugadores</p>
-              <p class="demo-question code" style="font-size:clamp(2rem,4vw,3.5rem)">4K7M2P</p>
-              <p class="small">Ana, Beto, Camila, Diego y tú. El anfitrión elige el modo.</p>
-              <div class="demo-foot">Comparte este código para jugar</div>
-            </div>
+            <p class="lede">Elige cómo empieza la partida de tu grupo.</p>
           </div>
         </div>
       </section>
@@ -50,28 +42,6 @@ export function enterView(state) {
         <p class="small" style="margin-top:24px"><a class="link-ink" href="#/">Volver al inicio</a></p>
       </section>
 
-      <section class="section shell" style="padding-top:0">
-        <h2 class="rise">Así se ve la sala</h2>
-        <div class="modes" style="margin-top:32px">
-          <div class="fragment rise" data-ui>
-            <p class="fragment-title">Lista de jugadores</p>
-            <div class="fragment-line rise"><span>1</span><span>${mark()} Anfitrión</span></div>
-            <div class="fragment-line rise"><span>2</span><span>Beto</span></div>
-            <div class="fragment-line rise"><span>3</span><span>Camila</span></div>
-          </div>
-          <div class="fragment rise" data-ui>
-            <p class="fragment-title">Pregunta secreta</p>
-            <p class="fragment-big" style="font-size:clamp(1.25rem,2vw,1.75rem)">Solo tú ves esta pregunta</p>
-            <p class="small" style="margin-top:16px">Los demás solo ven a quién le estás preguntando.</p>
-          </div>
-          <div class="fragment rise" data-ui>
-            <p class="fragment-title">Votación</p>
-            <p class="fragment-big" style="font-size:clamp(1.25rem,2vw,1.75rem)">Beto 45%</p>
-            <div class="fragment-bar" style="margin-top:18px"><span style="width:45%"></span></div>
-            <p class="small" style="margin-top:16px">Todos votan y al final se ven los porcentajes.</p>
-          </div>
-        </div>
-      </section>
     </main>
     ${footer()}`
 }

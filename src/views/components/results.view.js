@@ -20,5 +20,5 @@ export function resultsView({ room, players, votes, me }) {
       </div>
       <p class="small muted" style="margin-top:18px">${total} ${total === 1 ? 'voto contado' : 'votos contados'}</p>
     </div>
-    ${me?.is_host ? '<button class="btn mt-4" data-action="next">Siguiente ronda</button>' : '<p class="notice" style="margin-top:20px">Esperando a que el anfitrión continue…</p>'}`
+    ${me?.is_host ? '' : '<p class="notice" style="margin-top:20px">Esperando a que el anfitrión continúe…</p>'}`
 }

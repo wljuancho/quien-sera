@@ -9,7 +9,7 @@ export function lobbyView({ room, players, me, selectedMode, neverSource, draftN
     <div class="split rise">
       <div>
         <h2>La sala está lista</h2>
-        <p class="muted" style="margin-top:16px;max-width:36ch">Comparte este código. Cada persona entra con su propio celular y aparece aquí con su número.</p>
+        <p class="muted" style="margin-top:16px;max-width:36ch">Invita a tu grupo para que se una a la sala.</p>
         <p class="code" style="margin-top:32px">${esc(room.code)}</p>
         <button class="btn mt-4" data-action="copy-code">Copiar código</button>
         <p class="small muted" style="margin-top:14px">${players.length} ${players.length === 1 ? 'jugador' : 'jugadores'} en la sala</p>
@@ -45,8 +45,8 @@ export function lobbyView({ room, players, me, selectedMode, neverSource, draftN
             ` : ''}
           </div>` : ''}
         <label class="stack" style="margin-top:20px">
-          <span class="small muted">Limite de rondas (opcional)</span>
-          <input class="input" type="number" min="1" max="100" data-input="question-limit" value="${esc(questionLimit)}" placeholder="Sin limite" />
+          <span class="small muted">Límite de rondas (opcional)</span>
+          <input class="input" type="number" min="1" max="100" data-input="question-limit" value="${esc(questionLimit)}" placeholder="Sin límite" />
         </label>
         <button class="btn btn-block" style="margin-top:22px" data-action="start" ${players.length < 2 ? 'disabled' : ''}>
           ${players.length < 2 ? 'Necesitas al menos 2 jugadores' : 'Empezar a jugar'}
