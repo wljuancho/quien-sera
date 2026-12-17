@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f0f1f2;
+  --surface: #e2e5e7;
+  --ink: #20142b;
+  --muted: #4a3d52;
+  --accent: #ff2f70;
+  --accent-ink: #20142b;
+  --field: #20142b;
+  --field-ink: #f0f1f2;
+  --font: "STIX Two Text", Georgia, serif;
+  --step-small: clamp(1rem, 0.97rem + 0.1vw, 1.0625rem);
+  --step-body: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --margin: clamp(16px, 3vw, 40px);
+  --radius: 0px;
+}

@@ -1,0 +1,26 @@
+import { createStore } from './store.js'
+
+export const store = createStore({
+  view: 'home',
+  code: '',
+  room: null,
+  players: [],
+  questions: [],
+  votes: [],
+  secretAnswer: null,
+  me: null,
+  nickname: '',
+  joinCode: '',
+  draftAnswer: '',
+  draftNeverQuestion: '',
+  neverSource: 'bank',
+  questionLimit: '',
+  selectedTarget: '',
+  selectedMode: 'mixto',
+  command: '',
+  banner: '',
+  error: '',
+  listening: false,
+  voiceSupported: false,
+  now: Date.now(),
+})
