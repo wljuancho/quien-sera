@@ -21,6 +21,8 @@ export function enterView(state) {
           <div class="paper rise">
             <p class="card-title">Ya tengo un código</p>
             <form data-form="join" class="stack">
+              <label class="small" for="join-name">Tu nombre</label>
+              <input class="input" id="join-name" data-input="nickname" maxlength="24" placeholder="Tu nombre" value="${esc(nickname)}" autocomplete="off" />
               <label class="small" for="join-code">Código de la sala</label>
               <input class="input code" id="join-code" data-input="join-code" maxlength="6" autocomplete="off" placeholder="ABC234" value="${esc(joinCode)}" aria-describedby="join-help" />
               <p class="small" id="join-help">Seis letras o números. Te lo pasa quien creó la sala.</p>
@@ -31,8 +33,7 @@ export function enterView(state) {
           <div class="paper rise">
             <p class="card-title">Quiero crear una</p>
             <form data-form="create" class="stack">
-              <label class="small" for="new-name">Tu nombre</label>
-              <input class="input" id="new-name" data-input="nickname" maxlength="24" placeholder="Tu nombre" value="${esc(nickname)}" autocomplete="off" />
+              <p class="muted">Usaremos el nombre que escribiste en “Ya tengo un código”.</p>
               <p class="small">Aparecerás con un número en la lista de jugadores. Serás el anfitrión.</p>
               <button class="btn btn-block" type="submit">Crear sala nueva</button>
             </form>

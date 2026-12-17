@@ -19,7 +19,8 @@ export const enterController = {
     this.listeners.push(
       on(app, 'input', '[data-input]', (el) => {
         const key = el.dataset.input
-        if (['nickname', 'joinCode'].includes(key)) store.set({ [key]: el.value }, true)
+        if (key === 'join-code') store.set({ joinCode: el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) }, true)
+        if (key === 'nickname') store.set({ nickname: el.value }, true)
       }),
       on(app, 'submit', '[data-form="join"]', async (el, event) => {
         event.preventDefault()
