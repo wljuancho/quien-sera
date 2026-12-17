@@ -2,57 +2,53 @@
 
 html, body { margin: 0; padding: 0; }
 
+html { background: var(--bg); scroll-behavior: smooth; }
+
 body {
+  min-height: 100svh;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
   font-size: var(--step-body);
-  line-height: 1.45;
+  font-weight: 600;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  min-height: 100svh;
 }
 
 button, input, select, textarea { font: inherit; color: inherit; }
-
 button { cursor: pointer; }
-
-a { color: #b3124c; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-
-.link-ink { color: var(--ink); }
-
+a { color: var(--purple); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 p { max-width: 60ch; }
-
 h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .wordmark, .footer-name { font-family: var(--font-display); }
 
 h1 {
+  max-width: 12ch;
   font-size: var(--step-head);
   font-weight: 600;
-  letter-spacing: -0.026em;
-  line-height: 1.1;
+  letter-spacing: -0.035em;
+  line-height: 0.99;
 }
-
 h2 {
-  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+  font-size: clamp(1.8rem, 1.2rem + 2.2vw, 3rem);
   font-weight: 600;
-  letter-spacing: -0.026em;
-  line-height: 1.1;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
+h3 { font-size: var(--step-lead); font-weight: 600; line-height: 1.2; }
 
-h3 {
-  font-size: var(--step-lead);
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-::selection { background: var(--accent); color: var(--accent-ink); }
-
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; }
+::selection { background: var(--purple); color: #fff; }
 .small { font-size: var(--step-small); }
 .muted { color: var(--muted); }
 .tabular { font-variant-numeric: tabular-nums; }
-
 [hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
