@@ -42,6 +42,16 @@ export const roomController = {
     }
     this.refreshing = true
     const { code } = store.get()
+    const previous = store.get()
+    const preserveUi = {
+      selectedTarget: previous.selectedTarget,
+      selectedSecretTargets: previous.selectedSecretTargets,
+      draftNeverQuestion: previous.draftNeverQuestion,
+      draftAnswer: previous.draftAnswer,
+      command: previous.command,
+      banner: previous.banner,
+      error: previous.error,
+    }
     const { data: room, error } = await roomModel.byCode(code)
     if (error || !room) {
       store.set({ room: null, error: error ? errorMessage(error) : 'No existe esa sala.' })
@@ -66,7 +76,7 @@ export const roomController = {
       ? await secretAnswerModel.mine(room.id, room.round, token)
       : { data: null }
 
-    store.set({
+    const nextData = {
       room,
       players: players || [],
       questions: questions || [],
@@ -78,7 +88,14 @@ export const roomController = {
       rounds: rounds || [],
       questionLimit: room.question_limit ?? '',
       error: '',
-    })
+      ...preserveUi,
+    }
+    const current = store.get()
+    const relevantKeys = ['room', 'players', 'questions', 'votes', 'rounds', 'secretAnswer', 'me']
+    const changed = relevantKeys.some((key) =>
+      JSON.stringify(current[key]) !== JSON.stringify(nextData[key]),
+    )
+    if (changed) store.set(nextData)
     if (Array.isArray(room.used_question_ids)) usedIds = room.used_question_ids
     this.refreshing = false
     if (this.refreshQueued) {
