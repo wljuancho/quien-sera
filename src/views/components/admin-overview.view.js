@@ -30,36 +30,41 @@ export function adminOverviewView({ rooms = [], players = [], rounds = [], loadi
   return `
     <div class="admin-content-heading">
       <div>
-        <p class="card-title">Panel administrativo</p>
+        <p class="admin-eyebrow">Panel administrativo</p>
         <h1>Actividad de partidas</h1>
+        <p class="admin-heading-copy">Un resumen claro de las salas y la actividad registrada.</p>
       </div>
-      <button class="btn btn-outline" type="button" data-action="admin-refresh" ${loading ? 'disabled' : ''}>${loading ? 'Actualizando…' : 'Actualizar datos'}</button>
+      <button class="btn btn-outline admin-refresh" data-action="admin-refresh" type="button" ${loading ? 'disabled' : ''}>
+        <span aria-hidden="true">↻</span>${loading ? 'Actualizando…' : 'Actualizar datos'}
+      </button>
     </div>
-    ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
-    ${loading ? '<p class="notice" role="status">Cargando información…</p>' : ''}
-    <div class="admin-stats">
-      <article class="paper"><p class="small muted">Salas totales</p><strong>${rooms.length}</strong></article>
-      <article class="paper"><p class="small muted">Jugando ahora</p><strong>${activeRooms.length}</strong></article>
-      <article class="paper"><p class="small muted">Finalizadas</p><strong>${finishedRooms.length}</strong></article>
-      <article class="paper"><p class="small muted">Participantes únicos</p><strong>${playerCount}</strong></article>
-    </div>
+    ${error ? `<p class="admin-alert admin-alert-error" role="alert"><span class="admin-alert-mark" aria-hidden="true">!</span><span><strong>No se pudieron cargar los datos</strong><span>${esc(error)}</span></span></p>` : ''}
+    ${loading ? '<p class="admin-alert admin-alert-loading" role="status"><span class="admin-spinner" aria-hidden="true"></span><span>Actualizando el resumen…</span></p>' : ''}
+    <section aria-label="Resumen de actividad">
+      <div class="admin-stats">
+        <article class="admin-stat"><span class="admin-stat-label">Salas totales</span><strong>${rooms.length}</strong><span class="admin-stat-note">Registradas en el sistema</span></article>
+        <article class="admin-stat admin-stat-live"><span class="admin-stat-label"><i aria-hidden="true"></i>En actividad</span><strong>${activeRooms.length}</strong><span class="admin-stat-note">Salas no finalizadas</span></article>
+        <article class="admin-stat"><span class="admin-stat-label">Finalizadas</span><strong>${finishedRooms.length}</strong><span class="admin-stat-note">Partidas completadas</span></article>
+        <article class="admin-stat"><span class="admin-stat-label">Participantes únicos</span><strong>${playerCount}</strong><span class="admin-stat-note">Personas registradas</span></article>
+      </div>
+    </section>
     <div class="admin-chart-grid">
-      <section class="paper admin-chart-card">
-        <p class="card-title">Salas creadas por día</p>
-        ${daily.length ? `<div class="admin-chart">${daily.map(([day, count]) => `
-          <div class="admin-chart-column">
+      <section class="admin-panel admin-chart-card" aria-labelledby="admin-daily-title">
+        <div class="admin-panel-heading"><div><p class="admin-eyebrow">Tendencia</p><h2 id="admin-daily-title">Salas creadas por día</h2></div><span class="admin-panel-meta">Últimos 7 días con actividad</span></div>
+        ${daily.length ? `<div class="admin-chart" role="img" aria-label="Salas creadas por día: ${daily.map(([day, count]) => `${esc(day)}, ${count}`).join('; ')}">${daily.map(([day, count]) => `
+          <div class="admin-chart-column" aria-hidden="true">
             <strong>${count}</strong>
-            <span class="admin-chart-bar" style="height:${Math.round((count / maxDaily) * 150)}px"></span>
+            <span class="admin-chart-bar-wrap"><span class="admin-chart-bar" style="height:${Math.max(8, Math.round((count / maxDaily) * 136))}px"></span></span>
             <small>${esc(day.slice(5))}</small>
-          </div>`).join('')}</div>` : '<p class="notice">Sin datos.</p>'}
+          </div>`).join('')}</div>` : '<div class="admin-empty"><strong>Aún no hay actividad</strong><span>Cuando se creen salas, verás aquí el movimiento por día.</span></div>'}
       </section>
-      <section class="paper admin-chart-card">
-        <p class="card-title">Preguntas más usadas</p>
+      <section class="admin-panel admin-chart-card" aria-labelledby="admin-questions-title">
+        <div class="admin-panel-heading"><div><p class="admin-eyebrow">Contenido</p><h2 id="admin-questions-title">Preguntas más usadas</h2></div><span class="admin-panel-meta">Hasta 5 preguntas</span></div>
         ${top.length ? `<div class="admin-question-bars">${top.map(([text, count]) => `
           <div class="admin-question-row">
-            <div><span>${esc(text)}</span><strong>${count}</strong></div>
-            <span class="admin-question-track"><span style="width:${Math.round((count / maxQuestion) * 100)}%"></span></span>
-          </div>`).join('')}</div>` : '<p class="notice">Sin datos.</p>'}
+            <div><span title="${esc(text)}">${esc(text)}</span><strong>${count}</strong></div>
+            <span class="admin-question-track" aria-hidden="true"><span style="width:${Math.round((count / maxQuestion) * 100)}%"></span></span>
+          </div>`).join('')}</div>` : '<div class="admin-empty"><strong>Sin preguntas registradas</strong><span>Las preguntas aparecerán aquí cuando se jueguen rondas.</span></div>'}
       </section>
     </div>`
 }

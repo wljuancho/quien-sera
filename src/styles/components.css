@@ -282,6 +282,17 @@
 .admin-round-item > div { display: flex; align-items: center; gap: 10px; }
 .admin-vote-list { display: flex; flex-wrap: wrap; gap: 7px; }
 .admin-vote-list span { padding: 6px 9px; border-radius: 999px; background: #fff; }
+.confirm-dialog-backdrop { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 18px; background: rgb(36 16 57 / 64%); backdrop-filter: blur(4px); }
+.confirm-dialog { position: relative; width: min(440px,100%); text-align: center; animation: confirm-pop 180ms ease-out both; }
+.confirm-dialog h2 { margin: 14px 0 10px; font-size: clamp(1.5rem,5vw,2.15rem); }
+.confirm-dialog > p { margin-inline: auto; line-height: 1.55; }
+.confirm-dialog-close { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--surface-soft); color: var(--purple); font-size: 1.5rem; }
+.confirm-dialog-icon { display: grid; width: 58px; height: 58px; margin-inline: auto; place-items: center; border-radius: 18px; background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-size: 2rem; font-weight: 900; transform: rotate(-4deg); }
+.confirm-dialog-icon.is-danger { background: #fff0f3; color: #8a1937; }
+.confirm-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+.btn-danger { background: #8a1937; color: #fff; }
+.btn-danger:hover { background: #a62143; box-shadow: 0 7px 0 rgb(138 25 55 / 16%); }
+@keyframes confirm-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
 .admin-topbar { border-bottom: 1px solid var(--line); }
 .admin-shell { padding-block: 44px 90px; }
 .admin-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
@@ -370,4 +381,6 @@
   .admin-section-head { align-items: center; }
   .admin-table th, .admin-table td { min-width: 120px; padding: 11px 9px; }
   .admin-login { padding: 20px; }
+  .confirm-dialog-actions { grid-template-columns: 1fr; }
+  .confirm-dialog-actions .btn { width: 100%; }
 }

@@ -1,6 +1,7 @@
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/components.css'
+import './styles/admin.css'
 import { startRouter } from './core/router.js'
 import { landingController } from './controllers/landing.controller.js'
 import { enterController } from './controllers/enter.controller.js'

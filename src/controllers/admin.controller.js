@@ -17,6 +17,7 @@ export const adminController = {
   selectedRoomId: '',
   selectedPlayerToken: '',
   roundModal: '',
+  confirmDialog: null,
 
   renderLogin() {
     mount(adminLoginView({
@@ -37,7 +38,13 @@ export const adminController = {
       selectedRoomId: this.selectedRoomId,
       selectedPlayerToken: this.selectedPlayerToken,
       roundModal: this.roundModal,
+      confirmDialog: this.confirmDialog,
     }))
+    if (this.confirmDialog?.open) {
+      requestAnimationFrame(() => {
+        document.querySelector('[data-action="admin-confirm-action"]')?.focus()
+      })
+    }
   },
 
   async checkApproval() {
@@ -153,7 +160,19 @@ export const adminController = {
   },
 
   async finalizeRoom(roomId) {
-    if (!confirm('¿Quieres finalizar esta sala?')) return
+    this.confirmDialog = {
+      open: true,
+      title: 'Finalizar sala',
+      message: 'La partida pasará a estado finalizado. Podrás consultar su información, pero dejará de estar activa.',
+      confirmLabel: 'Finalizar sala',
+      tone: 'default',
+      action: 'finalize',
+      roomId,
+    }
+    this.renderDashboard()
+  },
+
+  async performFinalizeRoom(roomId) {
     const result = await supabase.rpc('admin_finalize_room', {
       p_token: this.sessionToken,
       p_room_id: roomId,
@@ -163,7 +182,19 @@ export const adminController = {
   },
 
   async deleteRoom(roomId) {
-    if (!confirm('¿Quieres eliminar definitivamente esta sala y sus datos relacionados?')) return
+    this.confirmDialog = {
+      open: true,
+      title: 'Eliminar sala',
+      message: 'Se eliminarán permanentemente la sala, sus jugadores, rondas, votos y respuestas relacionadas. Las preguntas se conservarán. Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar sala',
+      tone: 'danger',
+      action: 'delete',
+      roomId,
+    }
+    this.renderDashboard()
+  },
+
+  async performDeleteRoom(roomId) {
     const result = await supabase.rpc('admin_delete_room', {
       p_token: this.sessionToken,
       p_room_id: roomId,
@@ -171,6 +202,19 @@ export const adminController = {
     if (result.error) this.error = 'No fue posible eliminar la sala.'
     this.selectedRoomId = ''
     await this.loadData()
+  },
+
+  async confirmAction() {
+    const dialog = this.confirmDialog
+    if (!dialog) return
+    this.confirmDialog = null
+    if (dialog.action === 'delete') await this.performDeleteRoom(dialog.roomId)
+    if (dialog.action === 'finalize') await this.performFinalizeRoom(dialog.roomId)
+  },
+
+  cancelConfirm() {
+    this.confirmDialog = null
+    this.renderDashboard()
   },
 
   async activate() {
@@ -200,6 +244,8 @@ export const adminController = {
       }),
       on(app, 'click', '[data-action="admin-logout"]', () => this.logout()),
       on(app, 'click', '[data-action="admin-refresh"]', () => this.loadData()),
+      on(app, 'click', '[data-action="admin-confirm-cancel"]', () => this.cancelConfirm()),
+      on(app, 'click', '[data-action="admin-confirm-action"]', () => this.confirmAction()),
       on(app, 'click', '[data-action="admin-menu-open"]', () => {
         this.sidebarOpen = true
         this.renderDashboard()
@@ -239,6 +285,9 @@ export const adminController = {
       on(app, 'click', '[data-action="admin-close-player-modal"]', () => {
         this.selectedPlayerToken = ''
         this.renderDashboard()
+      }),
+      on(app, 'keydown', '.confirm-dialog', (el, event) => {
+        if (event.key === 'Escape') this.cancelConfirm()
       }),
     )
   },

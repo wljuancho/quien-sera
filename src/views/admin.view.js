@@ -5,6 +5,7 @@ import { adminOverviewView } from './components/admin-overview.view.js'
 import { adminRoomsView } from './components/admin-rooms.view.js'
 import { adminPlayersView } from './components/admin-players.view.js'
 import { adminRoundsModalView } from './components/admin-rounds-modal.view.js'
+import { confirmDialogView } from './components/confirm-dialog.view.js'
 
 export function adminLoginView({ username = '', error = '', loading = false, lockedUntil = '' }) {
   return `
@@ -42,6 +43,7 @@ export function adminDashboardView({
   rooms = [], players = [], votes = [], answers = [], questions = [], rounds = [],
   loading = false, error = '', section = 'overview', sidebarOpen = false,
   selectedRoomId = '', selectedPlayerToken = '', roundModal = '',
+  confirmDialog = null,
 }) {
   let content = ''
   if (section === 'rooms') {
@@ -67,5 +69,6 @@ export function adminDashboardView({
       </header>
       <main class="admin-main">${content}</main>
       ${roundsModal}
+      ${confirmDialogView(confirmDialog)}
     </div>`
 }
