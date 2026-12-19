@@ -12,6 +12,11 @@ export const secretAnswerModel = {
   },
 
   async submit(payload) {
-    return supabase.from('secret_answers').insert(payload).select().single()
+    return supabase.rpc('submit_secret_answer', {
+      p_room_id: payload.room_id,
+      p_round: payload.round,
+      p_owner_token: payload.owner_token,
+      p_answer: payload.answer,
+    })
   },
 }

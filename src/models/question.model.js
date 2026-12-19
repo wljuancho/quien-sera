@@ -10,6 +10,10 @@ export const questionModel = {
   },
 
   async create(payload) {
-    return supabase.from('questions').insert(payload).select().single()
+    return supabase.rpc('create_custom_question', {
+      p_room_id: payload.room_id,
+      p_actor_token: payload.actor_token,
+      p_text: payload.text,
+    })
   },
 }

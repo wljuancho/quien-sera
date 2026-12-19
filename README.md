@@ -33,7 +33,7 @@ Las variables están en `.env` (usa `.env.example` como plantilla). La clave pub
 
 ## Base de datos
 
-Proyecto Supabase: `mkjqtmcjrnaxmaeoacoh`. Las migraciones aplicadas son `initial_game_schema`, `seed_questions` y `stranger_safe_question_bank`. Todas las tablas tienen RLS abierto para `anon` y están publicadas en Realtime.
+Proyecto Supabase: `mkjqtmcjrnaxmaeoacoh`. Las migraciones aplicadas son `initial_game_schema`, `seed_questions` y `stranger_safe_question_bank`. Las tablas de juego usan RLS con lectura pública y mutaciones validadas mediante RPC; el panel administrador requiere aprobación y sesión autenticada.
 
 ## Despliegue en Vercel
 

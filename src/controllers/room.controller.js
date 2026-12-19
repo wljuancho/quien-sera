@@ -101,7 +101,7 @@ export const roomController = {
       deadline,
       reveal: false,
       used_question_ids: [...new Set([...(state.room.used_question_ids || []), question.id])],
-    })
+    }, state.me.token)
     if (error) store.set({ error: errorMessage(error) })
   },
 
@@ -113,7 +113,7 @@ export const roomController = {
       return
     }
     if (!state.me?.is_host) return
-    const { error } = await roomModel.update(state.room.id, { mode })
+    const { error } = await roomModel.update(state.room.id, { mode }, state.me.token)
     if (error) return store.set({ error: errorMessage(error) })
     await this.startRound(mode)
   },
@@ -127,7 +127,7 @@ export const roomController = {
       return
     }
     if (state.room.question_mode === 'votacion' && !state.room.reveal) {
-      const { error } = await roomModel.update(state.room.id, { reveal: true, status: 'resultados' })
+      const { error } = await roomModel.update(state.room.id, { reveal: true, status: 'resultados' }, state.me.token)
       if (error) store.set({ error: errorMessage(error) })
     } else {
       await this.startRound(state.room.mode)
@@ -149,7 +149,7 @@ export const roomController = {
     const { error } = await roomModel.update(state.room.id, {
       never_source: source,
       accepting_questions: source === 'custom',
-    })
+    }, state.me.token)
     if (error) store.set({ error: errorMessage(error) })
   },
 
@@ -158,7 +158,7 @@ export const roomController = {
     if (!state.me?.is_host || !state.room) return
     const parsed = String(value).trim() ? Number.parseInt(value, 10) : null
     const questionLimit = parsed && parsed > 0 ? parsed : null
-    const { error } = await roomModel.update(state.room.id, { question_limit: questionLimit })
+    const { error } = await roomModel.update(state.room.id, { question_limit: questionLimit }, state.me.token)
     if (error) store.set({ error: errorMessage(error) })
   },
 
@@ -171,6 +171,7 @@ export const roomController = {
     if (text.length > 240) return store.set({ error: 'La pregunta puede tener máximo 240 caracteres.' })
     const { error } = await questionModel.create({
       room_id: state.room.id,
+      actor_token: state.me.token,
       text,
       mode: 'nunca_nunca',
     })
@@ -185,7 +186,7 @@ export const roomController = {
       status: 'finalizada',
       accepting_questions: false,
       finished_at: new Date().toISOString(),
-    })
+    }, state.me.token)
     if (error) store.set({ error: errorMessage(error) })
   },
 
@@ -230,7 +231,7 @@ export const roomController = {
           mode,
           question_limit: limit && limit > 0 ? limit : null,
           accepting_questions: false,
-        })
+        }, state.me.token)
         if (error) return store.set({ error: errorMessage(error) })
         await this.startRound(mode)
       }),
@@ -301,7 +302,7 @@ export const roomController = {
       const state = store.get()
       if (!state.me?.is_host || !state.room) return
       if (gameService.isRevealDue(state.room, state.players, state.votes)) {
-        const { error } = await roomModel.update(state.room.id, { reveal: true, status: 'resultados' })
+        const { error } = await roomModel.update(state.room.id, { reveal: true, status: 'resultados' }, state.me.token)
         if (error) store.set({ error: errorMessage(error) })
       }
     }, 1000)

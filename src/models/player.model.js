@@ -10,7 +10,11 @@ export const playerModel = {
   },
 
   async join(payload) {
-    return supabase.from('players').insert(payload).select().single()
+    return supabase.rpc('join_room', {
+      p_room_id: payload.room_id,
+      p_token: payload.token,
+      p_nickname: payload.nickname,
+    })
   },
 
   async byToken(token) {

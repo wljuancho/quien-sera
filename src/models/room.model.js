@@ -10,11 +10,19 @@ export const roomModel = {
   },
 
   async create(payload) {
-    return supabase.from('rooms').insert(payload).select().single()
+    return supabase.rpc('create_room', {
+      p_code: payload.code,
+      p_host_token: payload.host_token,
+      p_mode: payload.mode,
+    })
   },
 
-  async update(id, patch) {
-    return supabase.from('rooms').update(patch).eq('id', id).select().single()
+  async update(id, patch, actorToken) {
+    return supabase.rpc('update_room', {
+      p_room_id: id,
+      p_actor_token: actorToken,
+      p_patch: patch,
+    })
   },
 
   subscribe(roomId, token, onChange) {

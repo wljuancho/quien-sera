@@ -10,6 +10,11 @@ export const voteModel = {
   },
 
   async submit(payload) {
-    return supabase.from('votes').insert(payload).select().single()
+    return supabase.rpc('submit_vote', {
+      p_room_id: payload.room_id,
+      p_round: payload.round,
+      p_voter_token: payload.voter_token,
+      p_target_token: payload.target_token,
+    })
   },
 }
