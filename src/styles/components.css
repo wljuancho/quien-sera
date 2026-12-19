@@ -234,6 +234,54 @@
 .admin-auth-shell { display: grid; place-items: start center; }
 .admin-login { width: min(100%, 520px); display: grid; gap: 18px; }
 .admin-page { min-height: 100svh; background: var(--bg); }
+.admin-sidebar { position: fixed; z-index: 30; inset: 0 auto 0 0; width: 260px; display: flex; flex-direction: column; padding: 22px 18px; border-right: 1px solid var(--line); background: #fff; }
+.admin-sidebar-head { display: flex; align-items: center; justify-content: space-between; }
+.admin-menu-close { display: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--surface-soft); color: var(--purple); font-size: 1.5rem; }
+.admin-nav { display: grid; gap: 8px; margin-top: 42px; }
+.admin-nav-item { min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: transparent; color: var(--muted); font-weight: 900; text-align: left; }
+.admin-nav-item:hover { background: var(--surface-soft); }
+.admin-nav-item.is-active { background: var(--purple); color: #fff; }
+.admin-logout { margin-top: auto; }
+.admin-sidebar-scrim { display: none; }
+.admin-mobile-header { display: none; }
+.admin-main { margin-left: 260px; min-height: 100svh; padding: 44px clamp(22px,4vw,56px) 90px; }
+.admin-content-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+.admin-content-heading h1 { max-width: none; font-size: clamp(2.2rem,5vw,4.5rem); }
+.admin-chart-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-top: 18px; }
+.admin-chart-card { min-height: 320px; }
+.admin-chart { min-height: 230px; display: flex; align-items: end; justify-content: space-around; gap: 10px; }
+.admin-chart-column { display: grid; justify-items: center; align-content: end; gap: 7px; }
+.admin-chart-column strong { color: var(--purple); }
+.admin-chart-column small { color: var(--muted); }
+.admin-chart-bar { width: 34px; min-height: 8px; border-radius: 12px 12px 4px 4px; background: var(--pink); }
+.admin-question-bars { display: grid; gap: 14px; }
+.admin-question-row { display: grid; gap: 7px; }
+.admin-question-row > div { display: flex; justify-content: space-between; gap: 12px; }
+.admin-question-row span { min-width: 0; }
+.admin-question-track { height: 10px; overflow: hidden; border-radius: 999px; background: var(--surface-soft); }
+.admin-question-track > span { display: block; height: 100%; border-radius: inherit; background: var(--pink); }
+.admin-room-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.admin-room-card { min-width: 0; }
+.admin-room-open { width: 100%; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.admin-room-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.admin-room-card-head strong { font-family: var(--font-display); font-size: 1.45rem; }
+.admin-room-card p { margin-top: 8px; }
+.admin-room-card small { display: block; margin-top: 12px; color: var(--muted); }
+.admin-room-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.admin-danger { color: #8a1937; }
+.admin-modal-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 18px; background: rgb(36 16 57 / 64%); }
+.admin-modal { position: relative; width: min(860px,100%); max-height: calc(100svh - 36px); overflow-y: auto; }
+.admin-modal-close { position: absolute; top: 18px; right: 18px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--surface-soft); color: var(--purple); font-size: 1.5rem; }
+.admin-modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
+.admin-modal-cards { display: grid; gap: 10px; }
+.admin-player-room { margin-bottom: 18px; }
+.admin-player-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin-top: 18px; }
+.admin-player-card { display: grid; gap: 5px; min-height: 92px; align-content: center; padding: 14px; border: 0; border-radius: 16px; background: var(--surface-soft); color: var(--ink); text-align: left; }
+.admin-round-list { display: grid; gap: 10px; margin-top: 18px; }
+.admin-round-item { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-soft); }
+.admin-round-item > div { display: flex; align-items: center; gap: 10px; }
+.admin-vote-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.admin-vote-list span { padding: 6px 9px; border-radius: 999px; background: #fff; }
 .admin-topbar { border-bottom: 1px solid var(--line); }
 .admin-shell { padding-block: 44px 90px; }
 .admin-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
@@ -276,6 +324,20 @@
   .admin-heading { align-items: start; flex-direction: column; }
   .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-grid { grid-template-columns: 1fr; }
+  .admin-sidebar { transform: translateX(-100%); transition: transform 220ms ease; box-shadow: 12px 0 30px rgb(36 16 57 / 18%); }
+  .admin-sidebar.is-open { transform: translateX(0); }
+  .admin-menu-close { display: grid; place-items: center; }
+  .admin-sidebar-scrim { position: fixed; z-index: 25; inset: 0; width: 100%; border: 0; background: rgb(36 16 57 / 45%); }
+  .admin-sidebar-scrim.is-open { display: block; }
+  .admin-mobile-header { position: sticky; z-index: 20; top: 0; display: flex; height: 64px; align-items: center; gap: 12px; padding-inline: 18px; border-bottom: 1px solid var(--line); background: rgb(255 250 242 / 96%); }
+  .admin-hamburger { display: grid; width: 42px; height: 42px; place-content: center; gap: 5px; border: 0; border-radius: 12px; background: var(--surface-soft); }
+  .admin-hamburger span { width: 20px; height: 2px; border-radius: 999px; background: var(--purple); }
+  .admin-main { margin-left: 0; padding: 28px 18px 64px; }
+  .admin-content-heading { align-items: start; }
+  .admin-chart-grid { grid-template-columns: 1fr; }
+  .admin-room-grid { grid-template-columns: 1fr; }
+  .admin-modal-grid { grid-template-columns: 1fr; }
+  .admin-player-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 520px) {
   .shell { padding-inline: 18px; }

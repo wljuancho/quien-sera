@@ -17,4 +17,13 @@ export const voteModel = {
       p_target_token: payload.target_token,
     })
   },
+
+  async submitSecret(payload) {
+    return supabase.rpc('submit_secret_votes', {
+      p_room_id: payload.room_id,
+      p_round: payload.round,
+      p_voter_token: payload.voter_token,
+      p_target_tokens: payload.target_tokens,
+    })
+  },
 }

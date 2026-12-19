@@ -16,6 +16,8 @@ export const store = createStore({
   neverSource: 'bank',
   questionLimit: '',
   selectedTarget: '',
+  selectedSecretTargets: [],
+  rounds: [],
   selectedMode: 'mixto',
   command: '',
   banner: '',

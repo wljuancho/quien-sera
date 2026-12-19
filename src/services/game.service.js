@@ -23,9 +23,23 @@ export const gameService = {
       return true
     })
     const pool = matches.filter((q) => !usedIds.includes(q.id))
-    const source = pool.length ? pool : matches
-    if (!source.length) return null
-    return source[crypto.getRandomValues(new Uint32Array(1))[0] % source.length]
+    if (!pool.length) return null
+    return pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length]
+  },
+
+  pickSecretTarget(players, rounds = []) {
+    if (!players.length) return null
+    const counts = new Map(players.map((player) => [player.token, 0]))
+    rounds
+      .filter((round) => round.mode === 'secreto')
+      .forEach((round) => {
+        if (counts.has(round.target_token)) {
+          counts.set(round.target_token, counts.get(round.target_token) + 1)
+        }
+      })
+    const minimum = Math.min(...counts.values())
+    const leastUsed = players.filter((player) => counts.get(player.token) === minimum)
+    return leastUsed[crypto.getRandomValues(new Uint32Array(1))[0] % leastUsed.length]?.token || null
   },
 
   tally(votes, players) {

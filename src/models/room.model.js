@@ -33,6 +33,7 @@ export const roomModel = {
       ['questions', `room_id=eq.${roomId}`],
       ['votes', `room_id=eq.${roomId}`],
       ['secret_answers', `owner_token=eq.${token}`],
+      ['game_rounds', `room_id=eq.${roomId}`],
     ]
 
     tables.forEach(([table, filter]) => {

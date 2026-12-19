@@ -15,7 +15,7 @@ export function voteView({ room, players, votes, me, selectedTarget, secondsLeft
       <p class="small muted tabular" role="timer">${secondsLeft} s · ${votes.length}/${players.length} votos</p>
 
       ${myVote ? `
-        <p class="notice" style="margin-top:22px">Votaste por ${esc(votedFor?.nickname || 'alguien')}. Esperando a los demás…</p>` : `
+        <p class="notice" style="margin-top:22px">Tu voto fue enviado. Los votos siguen siendo confidenciales.</p>` : `
         <form data-form="vote" style="margin-top:24px">
           <p class="small muted" style="margin-bottom:12px">Elige a alguien de la sala</p>
           <div class="choices">

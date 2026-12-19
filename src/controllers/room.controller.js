@@ -11,6 +11,7 @@ import { gameService } from '../services/game.service.js'
 import { identityService } from '../services/identity.service.js'
 import { voiceService } from '../services/voice.service.js'
 import { errorMessage, joinRoom } from '../services/room-entry.service.js'
+import { roundModel } from '../models/round.model.js'
 
 const render = () => mount(roomView(store.get()))
 let usedIds = []
@@ -38,9 +39,10 @@ export const roomController = {
       return
     }
 
-    const [{ data: players }, { data: questions }] = await Promise.all([
+    const [{ data: players }, { data: questions }, { data: rounds }] = await Promise.all([
       playerModel.list(room.id),
       questionModel.list(room.id),
+      roundModel.list(room.id),
     ])
 
     const token = identityService.tokenFor(code)
@@ -59,6 +61,7 @@ export const roomController = {
       me,
       selectedMode: store.get().selectedMode || room.mode,
       neverSource: room.never_source || 'bank',
+      rounds: rounds || [],
       questionLimit: room.question_limit ?? '',
       error: '',
     })
@@ -86,7 +89,7 @@ export const roomController = {
     if (!usedIds.includes(question.id)) usedIds.push(question.id)
 
     const target = effective === 'secreto'
-      ? state.players[Math.floor(Math.random() * state.players.length)]?.token
+      ? gameService.pickSecretTarget(state.players, state.rounds)
       : null
     const deadline = effective === 'votacion'
       ? new Date(Date.now() + VOTE_SECONDS * 1000).toISOString()
@@ -103,6 +106,19 @@ export const roomController = {
       used_question_ids: [...new Set([...(state.room.used_question_ids || []), question.id])],
     }, state.me.token)
     if (error) store.set({ error: errorMessage(error) })
+    else {
+      await roundModel.record({
+        room_id: state.room.id,
+        actor_token: state.me.token,
+        round: state.room.round + 1,
+        mode: effective,
+        question_id: question.id,
+        question: effective === 'nunca_nunca'
+          ? `Yo nunca nunca ${question.text.replace(/^Yo nunca nunca\s*/i, '')}`
+          : question.text,
+        target_token: target,
+      })
+    }
   },
 
   async applyMode(mode) {
@@ -197,6 +213,7 @@ export const roomController = {
       view: 'room', code, room: null, players: [], questions: [], votes: [],
       secretAnswer: null, me: null, selectedMode: 'mixto', command: '',
       draftAnswer: '', selectedTarget: '', banner: '', error: '',
+      selectedSecretTargets: [],
       listening: false, voiceSupported: voiceService.supported(),
       nickname: identityService.nickname(),
     })
@@ -238,6 +255,31 @@ export const roomController = {
       on(app, 'click', '[data-action="next"]', () => this.next()),
       on(app, 'click', '[data-action="pick-target"]', (el) => {
         store.set({ selectedTarget: el.dataset.token })
+      }),
+      on(app, 'click', '[data-action="pick-secret-target"]', (el) => {
+        const token = el.dataset.token
+        const current = store.get().selectedSecretTargets || []
+        const exists = current.includes(token)
+        const next = exists
+          ? current.filter((item) => item !== token)
+          : current.length < 2
+            ? [...current, token]
+            : current
+        store.set({ selectedSecretTargets: next })
+      }),
+      on(app, 'submit', '[data-form="secret-vote"]', async (el, event) => {
+        event.preventDefault()
+        const state = store.get()
+        const targetTokens = state.selectedSecretTargets || []
+        if (!targetTokens.length) return
+        const { error } = await voteModel.submitSecret({
+          room_id: state.room.id,
+          round: state.room.round,
+          voter_token: state.me.token,
+          target_tokens: targetTokens,
+        })
+        if (error) store.set({ error: errorMessage(error) })
+        else store.set({ selectedSecretTargets: [], banner: 'Voto secreto enviado' })
       }),
       on(app, 'submit', '[data-form="vote"]', async (el, event) => {
         event.preventDefault()

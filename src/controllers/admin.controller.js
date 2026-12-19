@@ -10,8 +10,13 @@ export const adminController = {
   error: '',
   lockedUntil: '',
   authenticated: false,
-  data: { rooms: [], players: [], votes: [], answers: [], questions: [] },
+  data: { rooms: [], players: [], votes: [], answers: [], questions: [], rounds: [] },
   sessionToken: '',
+  section: 'overview',
+  sidebarOpen: false,
+  selectedRoomId: '',
+  selectedPlayerToken: '',
+  roundModal: '',
 
   renderLogin() {
     mount(adminLoginView({
@@ -23,7 +28,16 @@ export const adminController = {
   },
 
   renderDashboard() {
-    mount(adminDashboardView({ ...this.data, loading: this.loading, error: this.error }))
+    mount(adminDashboardView({
+      ...this.data,
+      loading: this.loading,
+      error: this.error,
+      section: this.section,
+      sidebarOpen: this.sidebarOpen,
+      selectedRoomId: this.selectedRoomId,
+      selectedPlayerToken: this.selectedPlayerToken,
+      roundModal: this.roundModal,
+    }))
   },
 
   async checkApproval() {
@@ -55,6 +69,7 @@ export const adminController = {
       votes: result.data.votes || [],
       answers: result.data.answers || [],
       questions: result.data.questions || [],
+      rounds: result.data.rounds || [],
     }
     this.loading = false
     this.renderDashboard()
@@ -127,6 +142,37 @@ export const adminController = {
     window.location.hash = '/'
   },
 
+  async setSection(section) {
+    if (!['overview', 'rooms', 'players'].includes(section)) return
+    this.section = section
+    this.sidebarOpen = false
+    this.selectedRoomId = ''
+    this.selectedPlayerToken = ''
+    this.roundModal = ''
+    this.renderDashboard()
+  },
+
+  async finalizeRoom(roomId) {
+    if (!confirm('¿Quieres finalizar esta sala?')) return
+    const result = await supabase.rpc('admin_finalize_room', {
+      p_token: this.sessionToken,
+      p_room_id: roomId,
+    })
+    if (result.error) this.error = 'No fue posible finalizar la sala.'
+    await this.loadData()
+  },
+
+  async deleteRoom(roomId) {
+    if (!confirm('¿Quieres eliminar definitivamente esta sala y sus datos relacionados?')) return
+    const result = await supabase.rpc('admin_delete_room', {
+      p_token: this.sessionToken,
+      p_room_id: roomId,
+    })
+    if (result.error) this.error = 'No fue posible eliminar la sala.'
+    this.selectedRoomId = ''
+    await this.loadData()
+  },
+
   async activate() {
     this.username = ''
     this.password = ''
@@ -154,6 +200,46 @@ export const adminController = {
       }),
       on(app, 'click', '[data-action="admin-logout"]', () => this.logout()),
       on(app, 'click', '[data-action="admin-refresh"]', () => this.loadData()),
+      on(app, 'click', '[data-action="admin-menu-open"]', () => {
+        this.sidebarOpen = true
+        this.renderDashboard()
+      }),
+      on(app, 'click', '[data-action="admin-menu-close"]', () => {
+        this.sidebarOpen = false
+        this.renderDashboard()
+      }),
+      on(app, 'click', '[data-action="admin-section"]', (el) => this.setSection(el.dataset.section)),
+      on(app, 'click', '[data-action="admin-open-room"]', (el) => {
+        this.selectedRoomId = el.dataset.roomId
+        this.roundModal = ''
+        this.renderDashboard()
+      }),
+      on(app, 'click', '[data-action="admin-close-modal"]', () => {
+        this.roundModal = ''
+        this.selectedRoomId = ''
+        this.renderDashboard()
+      }),
+      on(app, 'click', '[data-action="admin-open-round-modal"]', (el) => {
+        this.selectedRoomId = el.dataset.roomId
+        this.roundModal = el.dataset.modal
+        this.renderDashboard()
+      }),
+      on(app, 'click', '[data-action="admin-finish-room"]', (el) => this.finalizeRoom(el.dataset.roomId)),
+      on(app, 'click', '[data-action="admin-delete-room"]', (el) => this.deleteRoom(el.dataset.roomId)),
+      on(app, 'click', '[data-action="admin-open-player-room"]', (el) => {
+        this.selectedRoomId = el.dataset.roomId
+        this.selectedPlayerToken = ''
+        this.renderDashboard()
+      }),
+      on(app, 'click', '[data-action="admin-open-player"]', (el) => {
+        this.selectedRoomId = el.dataset.roomId
+        this.selectedPlayerToken = el.dataset.playerToken
+        this.renderDashboard()
+      }),
+      on(app, 'click', '[data-action="admin-close-player-modal"]', () => {
+        this.selectedPlayerToken = ''
+        this.renderDashboard()
+      }),
     )
   },
 

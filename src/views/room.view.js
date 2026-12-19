@@ -48,7 +48,7 @@ export function roomView(state) {
   const {
     code, room, players = [], me, votes = [], questions = [], error, banner,
     selectedMode, command, draftAnswer, draftNeverQuestion = '', selectedTarget, secondsLeft, listening,
-    voiceSupported, nickname = '', usedIds = [],
+    voiceSupported, nickname = '', usedIds = [], selectedSecretTargets = [],
   } = state
 
   let content = ''
@@ -78,7 +78,14 @@ export function roomView(state) {
         <h2 style="margin-top:16px">Se completaron ${room.round} ${room.round === 1 ? 'ronda' : 'rondas'}</h2>
       </div>`
   } else if (room.question_mode === 'secreto') {
-    content = secretView({ room, players, me, draftAnswer })
+    content = secretView({
+      room,
+      players,
+      me,
+      draftAnswer,
+      votes,
+      selectedSecretTargets,
+    })
   } else if (room.question_mode === 'nunca_nunca') {
     content = neverView({ room })
   } else {
