@@ -29,13 +29,27 @@ export const roomController = {
   realtimeOff: null,
   clock: null,
   hostClock: null,
+  syncTimer: null,
+  visibilityHandler: null,
+  refreshing: false,
+  refreshQueued: false,
   code: '',
 
   async refresh() {
+    if (this.refreshing) {
+      this.refreshQueued = true
+      return
+    }
+    this.refreshing = true
     const { code } = store.get()
     const { data: room, error } = await roomModel.byCode(code)
     if (error || !room) {
       store.set({ room: null, error: error ? errorMessage(error) : 'No existe esa sala.' })
+      this.refreshing = false
+      if (this.refreshQueued) {
+        this.refreshQueued = false
+        queueMicrotask(() => this.refresh())
+      }
       return
     }
 
@@ -66,6 +80,11 @@ export const roomController = {
       error: '',
     })
     if (Array.isArray(room.used_question_ids)) usedIds = room.used_question_ids
+    this.refreshing = false
+    if (this.refreshQueued) {
+      this.refreshQueued = false
+      queueMicrotask(() => this.refresh())
+    }
   },
 
   async startRound(mode) {
@@ -118,6 +137,7 @@ export const roomController = {
           : question.text,
         target_token: target,
       })
+      await this.refresh()
     }
   },
 
@@ -145,6 +165,7 @@ export const roomController = {
     if (state.room.question_mode === 'votacion' && !state.room.reveal) {
       const { error } = await roomModel.update(state.room.id, { reveal: true, status: 'resultados' }, state.me.token)
       if (error) store.set({ error: errorMessage(error) })
+      else await this.refresh()
     } else {
       await this.startRound(state.room.mode)
     }
@@ -277,7 +298,10 @@ export const roomController = {
           target_tokens: targetTokens,
         })
         if (error) store.set({ error: errorMessage(error) })
-        else store.set({ selectedSecretTargets: [], banner: 'Voto secreto enviado' })
+        else {
+          store.set({ selectedSecretTargets: [], banner: 'Voto secreto enviado' })
+          await this.refresh()
+        }
       }),
       on(app, 'submit', '[data-form="vote"]', async (el, event) => {
         event.preventDefault()
@@ -291,6 +315,7 @@ export const roomController = {
         })
         if (error) return store.set({ error: errorMessage(error) })
         store.set({ selectedTarget: '' })
+        await this.refresh()
       }),
       on(app, 'submit', '[data-form="command"]', (el, event) => {
         event.preventDefault()
@@ -326,6 +351,16 @@ export const roomController = {
     const room = store.get().room
     if (room) this.realtimeOff = roomModel.subscribe(room.id, identityService.tokenFor(code), () => this.refresh())
 
+    this.syncTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') this.refresh()
+    }, 2000)
+
+    this.visibilityHandler = () => {
+      if (document.visibilityState === 'visible') this.refresh()
+    }
+    document.addEventListener('visibilitychange', this.visibilityHandler)
+    window.addEventListener('online', this.visibilityHandler)
+
     this.clock = setInterval(() => {
       const state = store.get()
       const secondsLeft = gameService.secondsLeft(state.room)
@@ -355,6 +390,11 @@ export const roomController = {
     this.realtimeOff?.()
     clearInterval(this.clock)
     clearInterval(this.hostClock)
+    clearInterval(this.syncTimer)
+    if (this.visibilityHandler) {
+      document.removeEventListener('visibilitychange', this.visibilityHandler)
+      window.removeEventListener('online', this.visibilityHandler)
+    }
     clearTimeout(bannerTimer)
     voiceService.stop()
   },

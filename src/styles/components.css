@@ -184,6 +184,11 @@
 .choice[aria-pressed="true"] { border-color: var(--purple); background: var(--purple); color: #fff; }
 .choice-index { color: #73518c; font-variant-numeric: tabular-nums; font-weight: 900; }
 .choice[aria-pressed="true"] .choice-index { color: var(--accent); }
+.question-card form[data-form="secret-vote"] .choice { border-color: #d8d2dc; background: #fff; color: #17131b; font-weight: 800; }
+.question-card form[data-form="secret-vote"] .choice > span:not(.choice-index) { color: #17131b; }
+.question-card form[data-form="secret-vote"] .choice[aria-pressed="true"] { border-color: var(--purple); background: #fff2bd; color: #17131b; }
+.question-card form[data-form="secret-vote"] .choice[aria-pressed="true"] .choice-index { color: var(--purple); }
+.question-card form[data-form="secret-vote"] .choice[aria-pressed="true"]::after { margin-left: auto; color: #31543b; content: "✓ Seleccionado"; font-size: .78rem; font-weight: 900; white-space: nowrap; }
 .timer-track { height: 10px; overflow: hidden; margin-block: 18px; border-radius: 999px; background: #eee5f3; }
 .timer-fill { height: 100%; border-radius: inherit; background: var(--pink); transition: width 250ms linear; }
 .results { display: grid; gap: 16px; }

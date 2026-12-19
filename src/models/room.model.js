@@ -44,7 +44,11 @@ export const roomModel = {
       )
     })
 
-    channel.subscribe()
+    channel.subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        onChange('realtime_retry')
+      }
+    })
     return () => supabase.removeChannel(channel)
   },
 }
