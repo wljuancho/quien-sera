@@ -1,6 +1,5 @@
 import { supabase } from '../core/supabase.js'
 import { mount, on } from '../core/dom.js'
-import { store } from '../core/app-state.js'
 import { adminLoginView, adminDashboardView } from '../views/admin.view.js'
 
 export const adminController = {
@@ -12,6 +11,7 @@ export const adminController = {
   lockedUntil: '',
   authenticated: false,
   data: { rooms: [], players: [], votes: [], answers: [], questions: [] },
+  sessionToken: '',
 
   renderLogin() {
     mount(adminLoginView({
@@ -27,11 +27,11 @@ export const adminController = {
   },
 
   async checkApproval() {
-    const { data: sessionData } = await supabase.auth.getSession()
-    if (!sessionData.session) return false
-    const { data: userData, error: userError } = await supabase.auth.getUser()
-    if (userError || !userData.user) return false
-    const { data, error } = await supabase.rpc('is_admin_approved')
+    this.sessionToken = sessionStorage.getItem('admin_session') || ''
+    if (!this.sessionToken) return false
+    const { data, error } = await supabase.rpc('admin_session_valid', {
+      p_token: this.sessionToken,
+    })
     return !error && data === true
   },
 
@@ -40,22 +40,21 @@ export const adminController = {
     this.error = ''
     this.renderDashboard()
 
-    const [rooms, players, votes, answers, questions] = await Promise.all([
-      supabase.from('rooms').select('*').order('created_at', { ascending: false }),
-      supabase.from('players').select('*').order('joined_at', { ascending: true }),
-      supabase.from('votes').select('*').order('created_at', { ascending: false }),
-      supabase.from('secret_answers').select('*').order('created_at', { ascending: false }),
-      supabase.from('questions').select('*').order('created_at', { ascending: false }),
-    ])
-
-    const failed = [rooms, players, votes, answers, questions].find((result) => result.error)
-    if (failed) this.error = 'No fue posible cargar toda la información administrativa.'
+    const result = await supabase.rpc('admin_dashboard_data', {
+      p_token: this.sessionToken,
+    })
+    if (result.error || !result.data) {
+      this.error = 'No fue posible cargar toda la información administrativa.'
+      this.loading = false
+      this.renderDashboard()
+      return
+    }
     this.data = {
-      rooms: rooms.data || [],
-      players: players.data || [],
-      votes: votes.data || [],
-      answers: answers.data || [],
-      questions: questions.data || [],
+      rooms: result.data.rooms || [],
+      players: result.data.players || [],
+      votes: result.data.votes || [],
+      answers: result.data.answers || [],
+      questions: result.data.questions || [],
     }
     this.loading = false
     this.renderDashboard()
@@ -91,29 +90,20 @@ export const adminController = {
       return
     }
 
-    const email = `${username.toLowerCase()}@admin.local`
-    const result = await supabase.auth.signInWithPassword({
-      email,
-      password: this.password,
+    const result = await supabase.rpc('admin_verify_login', {
+      p_username: username,
+      p_password: this.password,
     })
 
-    if (result.error) {
+    if (result.error || result.data?.ok !== true) {
       this.loading = false
-      this.error = 'Usuario o contraseña incorrectos.'
+      this.error = result.data?.message || 'Usuario o contraseña incorrectos.'
       this.renderLogin()
       return
     }
 
-    const approved = await this.checkApproval()
-    if (!approved) {
-      await supabase.auth.signOut()
-      this.loading = false
-      this.error = 'Este usuario no tiene aprobación administrativa.'
-      this.renderLogin()
-      return
-    }
-
-    await supabase.rpc('admin_login_success', { p_username: username })
+    this.sessionToken = result.data.token
+    sessionStorage.setItem('admin_session', this.sessionToken)
     this.authenticated = true
     this.password = ''
     this.loading = false
@@ -124,7 +114,11 @@ export const adminController = {
   },
 
   async logout() {
-    await supabase.auth.signOut()
+    if (this.sessionToken) {
+      await supabase.rpc('admin_logout', { p_token: this.sessionToken })
+    }
+    sessionStorage.removeItem('admin_session')
+    this.sessionToken = ''
     this.authenticated = false
     this.username = ''
     this.password = ''
@@ -142,7 +136,7 @@ export const adminController = {
     this.authenticated = await this.checkApproval()
 
     if (!this.authenticated) {
-      await supabase.auth.signOut()
+      sessionStorage.removeItem('admin_session')
       this.renderLogin()
     } else {
       await this.loadData()
