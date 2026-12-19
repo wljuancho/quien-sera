@@ -1,6 +1,18 @@
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 
-export const esc = (value = '') => String(value).replace(/[&<>"']/g, (c) => ESCAPES[c])
+export function cleanUtf8(value = '') {
+  let text = String(value)
+  if (!/Ã|Â|â€/.test(text)) return text
+  try {
+    const bytes = Uint8Array.from([...text].map((char) => char.charCodeAt(0)))
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    return decoded
+  } catch {
+    return text
+  }
+}
+
+export const esc = (value = '') => cleanUtf8(value).replace(/[&<>"']/g, (c) => ESCAPES[c])
 
 export function mount(html) {
   document.getElementById('app').innerHTML = html
