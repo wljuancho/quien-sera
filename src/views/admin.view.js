@@ -69,6 +69,6 @@ export function adminDashboardView({
       </header>
       <main class="admin-main">${content}</main>
       ${roundsModal}
-      ${confirmDialogView(confirmDialog)}
+      ${confirmDialogView(confirmDialog || {})}
     </div>`
 }
