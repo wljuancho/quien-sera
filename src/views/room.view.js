@@ -1,5 +1,5 @@
 import { esc } from '../core/dom.js'
-import { SWITCH_PHRASE } from '../core/config.js'
+import { MODES, MODE_LABEL, MODE_HINT, SWITCH_PHRASE } from '../core/config.js'
 import { header, footer, mark } from './shared.view.js'
 import { lobbyView } from './components/lobby.view.js'
 import { secretView } from './components/secret.view.js'
@@ -76,6 +76,18 @@ export function roomView(state) {
       <div class="paper rise">
         <p class="card-title">Partida finalizada</p>
         <h2 style="margin-top:16px">Se completaron ${room.round} ${room.round === 1 ? 'ronda' : 'rondas'}</h2>
+        ${me?.is_host ? `
+          <div class="restart-partida" style="margin-top:24px">
+            <p class="small muted">Elige un modo y comienza otra partida con el mismo código</p>
+            <div class="modes" style="margin-top:14px">
+              ${MODES.filter((mode) => mode !== 'mixto').map((mode) => `
+                <button class="mode-tab" type="button" data-action="restart-mode" data-mode="${mode}">
+                  <strong>${esc(MODE_LABEL[mode])}</strong>
+                  <span>${esc(MODE_HINT[mode])}</span>
+                </button>`).join('')}
+            </div>
+          </div>` : `
+          <p class="notice" style="margin-top:20px">Esperando a que el anfitrión elija un nuevo modo…</p>`}
       </div>`
   } else if (room.question_mode === 'secreto') {
     content = secretView({

@@ -25,6 +25,14 @@ export const roomModel = {
     })
   },
 
+  async restart(id, mode, actorToken) {
+    return supabase.rpc('restart_room', {
+      p_room_id: id,
+      p_actor_token: actorToken,
+      p_mode: mode,
+    })
+  },
+
   subscribe(roomId, token, onChange) {
     const channel = supabase.channel(`room:${roomId}`)
     const tables = [

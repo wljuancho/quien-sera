@@ -244,6 +244,19 @@ export const roomController = {
     if (error) store.set({ error: errorMessage(error) })
   },
 
+  async restartWithMode(mode) {
+    const state = store.get()
+    if (!state.room || !state.me?.is_host) return
+    if (!['secreto', 'votacion', 'nunca_nunca', 'mixto'].includes(mode)) return
+    const { error } = await roomModel.restart(state.room.id, mode, state.me.token)
+    if (error) return store.set({ error: errorMessage(error) })
+    store.set({
+      selectedMode: mode,
+      banner: `Nueva partida preparada: ${MODE_LABEL[mode]}`,
+    })
+    await this.refresh()
+  },
+
   async activate(code) {
     this.code = code
     usedIds = []
@@ -277,6 +290,7 @@ export const roomController = {
       on(app, 'click', '[data-action="select-mode"]', (el) => this.applyMode(el.dataset.mode)),
       on(app, 'click', '[data-action="select-never-source"]', (el) => this.setNeverSource(el.dataset.source)),
       on(app, 'click', '[data-action="finish"]', () => this.finishGame()),
+      on(app, 'click', '[data-action="restart-mode"]', (el) => this.restartWithMode(el.dataset.mode)),
       on(app, 'change', '[data-input="question-limit"]', (el) => this.setQuestionLimit(el.value)),
       on(app, 'click', '[data-action="start"]', async () => {
         const state = store.get()
