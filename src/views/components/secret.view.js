@@ -33,7 +33,7 @@ export function secretView({ room, players, me, votes = [], selectedSecretTarget
       ${secretVotes.some((vote) => vote.voter_token === me.token) ? `
         <p class="notice" style="margin-top:24px">Tu selección ya fue enviada.</p>` : `
         <form data-form="secret-vote" style="margin-top:24px">
-          <p class="small" style="color:#aab8bd;margin-bottom:12px">Elige una o dos personas</p>
+          <p class="small" style="color:#aab8bd;margin-bottom:12px">Elige una, varias o todas las personas</p>
           <div class="choices">${players.map((player) => `
             <button class="choice" type="button" data-action="pick-secret-target" data-token="${esc(player.token)}" aria-pressed="${selectedSecretTargets.includes(player.token)}">
               <span class="choice-index">${player.player_number}</span><span>${esc(player.nickname)}</span>

@@ -262,9 +262,7 @@ export const roomController = {
         const exists = current.includes(token)
         const next = exists
           ? current.filter((item) => item !== token)
-          : current.length < 2
-            ? [...current, token]
-            : current
+          : [...current, token]
         store.set({ selectedSecretTargets: next })
       }),
       on(app, 'submit', '[data-form="secret-vote"]', async (el, event) => {
